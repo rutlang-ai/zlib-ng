@@ -11,6 +11,10 @@
  */
 
 #include "zbuild.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 #ifdef ZLIB_COMPAT
 #  include "zlib.h"
 #else
@@ -144,4 +148,8 @@ void Z_INTERNAL zng_free_aligned(void *ptr);
 typedef void *zng_calloc_func(void *opaque, unsigned items, unsigned size);
 typedef void  zng_cfree_func(void *opaque, void *ptr);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* ZUTIL_H_ */

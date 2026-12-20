@@ -12,6 +12,7 @@
 #include "inffixed_tbl.h"
 #include "functable.h"
 #include "arch_functions.h"
+#include "safecpp_zlib.h"
 
 /* Avoid conflicts with zlib.h macros */
 #ifdef ZLIB_COMPAT
@@ -334,8 +335,20 @@ static void updatewindow(PREFIX3(stream) *strm, const uint8_t *end, uint32_t len
     state = (struct inflate_state *)strm->state;
 
     /* if window not in use yet, initialize */
+#if defined(__cplusplus) && defined(ZLIB_USE_SAFECPP)
+    zlib_safe::WindowBits wbits_checked;
+    if (!wbits_checked.try_set(state->wbits)) {
+        SAFECPP_TRAP("zlib-ng updatewindow wbits out of [8, 15]");
+    }
+    if (state->wsize == 0)
+        state->wsize = 1U << static_cast<unsigned>(wbits_checked.value());
+    if (state->wnext > state->wsize) {
+        SAFECPP_TRAP("zlib-ng updatewindow wnext > wsize");
+    }
+#else
     if (state->wsize == 0)
         state->wsize = 1U << state->wbits;
+#endif
 
     /* len state->wsize or less output bytes into the circular window */
     if (len >= state->wsize) {

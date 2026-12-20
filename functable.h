@@ -8,6 +8,10 @@
 
 #include "deflate.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifdef DISABLE_RUNTIME_CPU_DETECTION
 
 #  include "arch_functions.h"
@@ -50,4 +54,8 @@ Z_INTERNAL extern struct functable_s functable;
 
 #endif
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

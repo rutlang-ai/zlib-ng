@@ -9,6 +9,7 @@
 #include "inftrees.h"
 #include "inflate_p.h"
 #include "fallback_builtins.h"
+#include "safecpp_zlib.h"
 
 #if defined(__SSE2__)
 #  include "arch/x86/x86_intrins.h"
@@ -215,7 +216,13 @@ int Z_INTERNAL zng_inflate_table(codetype type, uint16_t *lens, unsigned codes,
        decoding tables.
      */
 
-    /* accumulate lengths for codes (assumes lens[] all in 0..MAXBITS) */
+    /* accumulate lengths for codes */
+#if defined(__cplusplus) && defined(ZLIB_USE_SAFECPP)
+    for (unsigned s_i = 0; s_i < codes; ++s_i) {
+        zlib_safe::HuffBits b;
+        if (!b.try_set(lens[s_i])) return -1;
+    }
+#endif
     count_lengths(lens, codes, count);
 
     /* bound code lengths, force root to be within code lengths */
@@ -407,7 +414,11 @@ int Z_INTERNAL zng_inflate_table(codetype type, uint16_t *lens, unsigned codes,
             }
 
             /* check for enough space */
+#if defined(__cplusplus) && defined(ZLIB_USE_SAFECPP)
+            if (!zlib_safe::try_add_to(&used, 1U << curr)) return 1;
+#else
             used += 1U << curr;
+#endif
             if ((type == LENS && used > ENOUGH_LENS) || (type == DISTS && used > ENOUGH_DISTS))
                 return 1;
 

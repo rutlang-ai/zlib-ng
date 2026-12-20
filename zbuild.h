@@ -314,8 +314,14 @@
 
 /* Diagnostic functions */
 #ifdef ZLIB_DEBUG
+#ifdef __cplusplus
+extern "C" {
+#endif
    extern int Z_INTERNAL z_verbose;
    extern void Z_INTERNAL z_error(const char *m);
+#ifdef __cplusplus
+}
+#endif
 #  define Assert(cond, msg) {int _cond = (cond); if (!(_cond)) z_error(msg);}
 #  define Trace(x) {if (z_verbose >= 0) fprintf x;}
 #  define Tracev(x) {if (z_verbose > 0) fprintf x;}

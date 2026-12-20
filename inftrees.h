@@ -1,6 +1,10 @@
 #ifndef INFTREES_H_
 #define INFTREES_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* inftrees.h -- header to use inftrees.c
  * Copyright (C) 1995-2026 Mark Adler
  * For conditions of distribution and use, see copyright notice in zlib.h
@@ -70,4 +74,8 @@ typedef enum {
 int Z_INTERNAL zng_inflate_table (codetype type, uint16_t *lens, unsigned codes,
                                   code * *table, unsigned *bits, uint16_t *work);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* INFTREES_H_ */

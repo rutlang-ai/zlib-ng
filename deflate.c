@@ -53,6 +53,7 @@
 #include "deflate_p.h"
 #include "insert_string_p.h"
 #include "arch_functions.h"
+#include "safecpp_zlib.h"
 
 #include <limits.h>
 
@@ -75,6 +76,9 @@ Z_INTERNAL const char PREFIX(deflate_copyright)[] = " deflate 1.3.2 Copyright 19
  */
 static int deflateHeaders(deflate_state *s, PREFIX3(stream) *strm);
 static int deflateStateCheck      (PREFIX3(stream) *strm);
+#ifdef __cplusplus
+extern "C" {
+#endif
 Z_INTERNAL block_state deflate_stored(deflate_state *s, int flush);
 Z_INTERNAL block_state deflate_fast  (deflate_state *s, int flush);
 Z_INTERNAL block_state deflate_quick (deflate_state *s, int flush);
@@ -85,6 +89,9 @@ Z_INTERNAL block_state deflate_medium_fizzle(deflate_state *s, int flush);
 Z_INTERNAL block_state deflate_slow  (deflate_state *s, int flush);
 Z_INTERNAL block_state deflate_rle   (deflate_state *s, int flush);
 Z_INTERNAL block_state deflate_huff  (deflate_state *s, int flush);
+#ifdef __cplusplus
+}
+#endif
 static void lm_set_level         (deflate_state *s, int level);
 static void lm_init              (deflate_state *s);
 
@@ -1344,7 +1351,11 @@ void Z_INTERNAL PREFIX(fill_window)(deflate_state *s) {
         /* If the whole input has less than STD_MIN_MATCH bytes, ins_h is garbage,
          * but this is not important since only literal bytes will be emitted.
          */
+#if defined(__cplusplus) && defined(ZLIB_USE_SAFECPP)
+    } while (s->lookahead < static_cast<uint32_t>(MIN_LOOKAHEAD) && strm->avail_in != 0);
+#else
     } while (s->lookahead < MIN_LOOKAHEAD && strm->avail_in != 0);
+#endif
 
     /* If the WIN_INIT bytes after the end of the current data have never been
      * written, then zero those bytes in order to avoid memory check reports of

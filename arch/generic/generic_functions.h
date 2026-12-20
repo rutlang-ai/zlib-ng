@@ -5,6 +5,10 @@
 #ifndef GENERIC_FUNCTIONS_H_
 #define GENERIC_FUNCTIONS_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef uint32_t (*adler32_func)(uint32_t adler, const uint8_t *buf, size_t len);
 typedef uint32_t (*adler32_copy_func)(uint32_t adler, uint8_t *dst, const uint8_t *src, size_t len);
 typedef uint32_t (*compare256_func)(const uint8_t *src0, const uint8_t *src1);
@@ -110,4 +114,8 @@ void     slide_hash_head_c(deflate_state *s);
 #  endif
 #endif
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

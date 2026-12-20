@@ -1,6 +1,10 @@
 #ifndef TREES_H_
 #define TREES_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Constants */
 
 #define DIST_CODE_LEN  512
@@ -37,4 +41,8 @@ static const unsigned char bl_order[BL_CODES]
 /* Function definitions */
 void gen_codes        (ct_data *tree, int max_code, uint16_t *bl_count);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

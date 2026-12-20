@@ -6,6 +6,7 @@
 #include "zbuild.h"
 #include "zutil_p.h"
 #include "zutil.h"
+#include "safecpp_zlib.h"
 
 Z_INTERNAL z_const char * const PREFIX(z_errmsg)[10] = {
     (z_const char *)"need dictionary",     /* Z_NEED_DICT       2  */
@@ -85,12 +86,18 @@ unsigned long Z_EXPORT PREFIX(zlibCompileFlags)(void) {
 #  ifndef verbose
 #    define verbose 0
 #  endif
+#ifdef __cplusplus
+extern "C" {
+#endif
 int Z_INTERNAL z_verbose = verbose;
 
 void Z_INTERNAL z_error(const char *m) {
     fprintf(stderr, "%s\n", m);
     exit(1);
 }
+#ifdef __cplusplus
+}
+#endif
 #endif
 
 /* exported to allow conversion of error code to string for compress() and
@@ -104,7 +111,16 @@ const char * Z_EXPORT PREFIX(zError)(z_int32_t err) {
 // application supplies its own alloc/free functions.
 void Z_INTERNAL *PREFIX(zcalloc)(void *opaque, unsigned items, unsigned size) {
     Z_UNUSED(opaque);
+#if defined(__cplusplus) && defined(ZLIB_USE_SAFECPP)
+    size_t total = 0;
+    if (!zlib_safe::checked_mul_size(static_cast<size_t>(items),
+                                     static_cast<size_t>(size), &total)) {
+        return NULL;
+    }
+    return zng_alloc(total);
+#else
     return zng_alloc((size_t)items * (size_t)size);
+#endif
 }
 
 void Z_INTERNAL PREFIX(zcfree)(void *opaque, void *ptr) {
@@ -119,8 +135,19 @@ void Z_INTERNAL *zng_alloc_aligned(unsigned size, unsigned align) {
     void *ptr;
 
     /* Allocate enough memory for proper alignment and to store the original memory pointer */
+#if defined(__cplusplus) && defined(ZLIB_USE_SAFECPP)
+    size_t tmp_size = 0;
+    size_t total_size = 0;
+    if (!zlib_safe::checked_add_size(sizeof(void *), static_cast<size_t>(size), &tmp_size) ||
+        !zlib_safe::checked_add_size(tmp_size, static_cast<size_t>(align), &total_size)) {
+        return NULL;
+    }
+    ptr = zng_alloc(total_size);
+    (void)alloc_size;
+#else
     alloc_size = sizeof(void *) + size + align;
     ptr = zng_alloc(alloc_size);
+#endif
     if (!ptr)
         return NULL;
 

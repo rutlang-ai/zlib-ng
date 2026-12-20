@@ -6,6 +6,10 @@
 #ifndef CPU_FEATURES_H_
 #define CPU_FEATURES_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef DISABLE_RUNTIME_CPU_DETECTION
 
 #if defined(X86_FEATURES)
@@ -50,4 +54,8 @@ void cpu_check_features(struct cpu_features *features);
 
 #endif
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

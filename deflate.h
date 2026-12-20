@@ -14,6 +14,10 @@
 #include "zendian.h"
 #include "zmemory.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifdef S390_DFLTCC_DEFLATE
 #  include "arch/s390/dfltcc_common.h"
 #  define HAVE_ARCH_DEFLATE_STATE
@@ -509,4 +513,8 @@ void Z_INTERNAL PREFIX(flush_pending)(PREFIX3(streamp) strm);
 #  define DEFLATE_CAN_SET_REPRODUCIBLE(strm, reproducible) 1
 #endif
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* DEFLATE_H_ */

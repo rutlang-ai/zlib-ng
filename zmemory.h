@@ -5,6 +5,10 @@
 #ifndef _ZMEMORY_H
 #define _ZMEMORY_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #if defined(__GNUC__) && (__GNUC__ >= 4)
 #  define HAVE_MAY_ALIAS
 #endif
@@ -96,4 +100,8 @@ Z_FORCEINLINE static int32_t zng_memcmp_8(const void * Z_RESTRICT src0, const vo
 #endif
 }
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

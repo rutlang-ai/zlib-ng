@@ -11,6 +11,10 @@
 #ifndef INFLATE_H_
 #define INFLATE_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifdef S390_DFLTCC_INFLATE
 #  include "arch/s390/dfltcc_common.h"
 #  define HAVE_ARCH_INFLATE_STATE
@@ -164,4 +168,8 @@ void Z_INTERNAL PREFIX(fixedtables)(struct inflate_state *state);
 Z_INTERNAL inflate_allocs* alloc_inflate(PREFIX3(stream) *strm);
 Z_INTERNAL void free_inflate(PREFIX3(stream) *strm);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* INFLATE_H_ */

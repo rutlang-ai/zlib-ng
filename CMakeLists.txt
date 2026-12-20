@@ -33,7 +33,7 @@ string(REGEX REPLACE ".*#define[ \t]+ZLIBNG_VERSION[ \t]+\"([-0-9A-Za-z.]+)\".*"
 message(STATUS "ZLIB_HEADER_VERSION: ${ZLIB_HEADER_VERSION}")
 message(STATUS "ZLIBNG_HEADER_VERSION: ${ZLIBNG_HEADER_VERSION}")
 
-project(zlib VERSION ${ZLIB_HEADER_VERSION} LANGUAGES C)
+project(zlib VERSION ${ZLIB_HEADER_VERSION} LANGUAGES C CXX)
 
 include(CheckTypeSize)
 include(CheckSymbolExists)
@@ -97,6 +97,28 @@ endif()
 #
 option(WITH_GZFILEOP "Compile with support for gzFile related functions" ON)
 option(ZLIB_COMPAT "Compile with zlib compatible API" OFF)
+option(ZLIB_SAFECPP "Compile core codec as freestanding C++23 with rutlang-ai/safecpp" ON)
+set(ZLIB_SAFECPP_DIR "" CACHE PATH "Optional local path to rutlang-ai/safecpp checkout")
+
+if(ZLIB_SAFECPP)
+    set(CMAKE_CXX_STANDARD 23)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(CMAKE_CXX_EXTENSIONS OFF)
+    if(ZLIB_SAFECPP_DIR)
+        set(_ZLIB_SAFECPP_INCLUDE_DIR "${ZLIB_SAFECPP_DIR}/include")
+    else()
+        include(FetchContent)
+        FetchContent_Declare(
+            safecpp
+            GIT_REPOSITORY https://github.com/rutlang-ai/safecpp.git
+            GIT_TAG be3746c77ef8bbf857ed1e51268f0dd2df93d622
+            GIT_SHALLOW TRUE)
+        set(SAFECPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+        set(SAFECPP_BUILD_CLANG_PLUGIN OFF CACHE BOOL "" FORCE)
+        FetchContent_MakeAvailable(safecpp)
+        set(_ZLIB_SAFECPP_INCLUDE_DIR "${safecpp_SOURCE_DIR}/include")
+    endif()
+endif()
 option(ZLIB_ALIASES "Provide zlib compatible CMake targets" ON)
 if(NOT ZLIB_COMPAT)
     option(WITH_COMPAT_HEADER
@@ -1370,6 +1392,23 @@ set(ZLIB_GZFILE_SRCS
     gzwrite.c
 )
 
+set(ZLIB_CORE_SAFECPP_SRCS
+    deflate.c
+    inflate.c
+    inftrees.c
+    trees.c
+    zutil.c
+)
+
+if(ZLIB_SAFECPP)
+    set_source_files_properties(
+        ${ZLIB_CORE_SAFECPP_SRCS}
+        PROPERTIES
+            LANGUAGE CXX
+            COMPILE_OPTIONS "-fno-exceptions;-fno-rtti;-fno-unwind-tables;-fno-asynchronous-unwind-tables")
+    list(APPEND ZLIB_PRIVATE_HDRS safecpp_zlib.h)
+endif()
+
 set(ZLIB_ALL_SRCS ${ZLIB_GENERIC_SRCS} ${ZLIB_SRCS} ${ZLIB_ARCH_HDRS} ${ZLIB_ARCH_SRCS} ${ZLIB_PUBLIC_HDRS} ${ZLIB_PRIVATE_HDRS})
 if(WITH_GZFILEOP)
     list(APPEND ZLIB_ALL_SRCS ${ZLIB_GZFILE_PRIVATE_HDRS} ${ZLIB_GZFILE_SRCS})
@@ -1424,6 +1463,18 @@ else()
 endif()
 
 # INFO: Mimics official zlib CMake target
+    if(ZLIB_SAFECPP)
+        target_include_directories(zlib-ng PRIVATE $<BUILD_INTERFACE:${_ZLIB_SAFECPP_INCLUDE_DIR}>)
+        target_compile_definitions(zlib-ng PRIVATE ZLIB_USE_SAFECPP=1)
+        if(TARGET zlib-ng-static)
+            get_target_property(_zng_static_alias zlib-ng-static ALIASED_TARGET)
+            if(NOT _zng_static_alias)
+                target_include_directories(zlib-ng-static PRIVATE $<BUILD_INTERFACE:${_ZLIB_SAFECPP_INCLUDE_DIR}>)
+                target_compile_definitions(zlib-ng-static PRIVATE ZLIB_USE_SAFECPP=1)
+            endif()
+        endif()
+    endif()
+
 # Generates ZLIB.cmake in case ZLIB_COMPAT=ON and always exports the CMake target ZLIB::ZLIB
 # In case ZLIB_COMPAT=OFF, the CMake target and file follows zlib-ng naming convention
 if (ZLIB_COMPAT)

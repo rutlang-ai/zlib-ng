@@ -11,6 +11,10 @@
 #include "zmemory.h"
 #include "crc32_braid_tbl.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Architecture-specific hooks. */
 #ifdef S390_DFLTCC_INFLATE
 #  include "arch/s390/dfltcc_inflate.h"
@@ -281,4 +285,8 @@ static Z_CHUNKCOPY_SAFE_INLINE uint8_t* chunkcopy_safe(uint8_t *out, uint8_t *fr
     return out;
 }
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

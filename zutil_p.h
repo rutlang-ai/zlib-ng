@@ -7,6 +7,10 @@
 
 #include <stdlib.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Zlib-ng's default alloc/free implementation, used unless
 // application supplies its own alloc/free functions.
 static inline void *zng_alloc(size_t size) {
@@ -17,4 +21,8 @@ static inline void zng_free(void *ptr) {
     free(ptr);
 }
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

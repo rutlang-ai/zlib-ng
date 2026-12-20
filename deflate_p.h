@@ -13,6 +13,10 @@
 #include "fallback_builtins.h"
 #include "zmemory.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Forward declare common non-inlined functions declared in deflate.c */
 
 #ifdef ZLIB_DEBUG
@@ -217,4 +221,8 @@ Z_FORCEINLINE static uint32_t max_match_continues(const unsigned char *window, u
 /* Compression function. Returns the block state after the call. */
 typedef block_state (*compress_func) (deflate_state *s, int flush);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif
