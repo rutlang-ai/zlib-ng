@@ -19,6 +19,9 @@
 #  include "arch/power/power_intrins.h"
 #endif
 
+#ifdef __cplusplus
+extern
+#endif
 Z_INTERNAL const char PREFIX(inflate_copyright)[] = " inflate 1.3.2 Copyright 1995-2026 Mark Adler ";
 /*
   If you use the zlib library in a product, an acknowledgment is welcome

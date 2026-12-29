@@ -63,6 +63,9 @@
 # undef deflateInit2
 #endif
 
+#ifdef __cplusplus
+extern
+#endif
 Z_INTERNAL const char PREFIX(deflate_copyright)[] = " deflate 1.3.2 Copyright 1995-2026 Jean-loup Gailly and Mark Adler ";
 /*
   If you use the zlib library in a product, an acknowledgment is welcome

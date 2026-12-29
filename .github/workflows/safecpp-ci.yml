@@ -61,6 +61,7 @@ jobs:
             -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DZLIB_SAFECPP_DIR="$PWD/.safecpp" \
+            -DWITH_MAINTAINER_WARNINGS=ON \
             -DZLIB_COMPAT=ON -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF
           cmake --build build -j "$(nproc)"
           test "$(echo 'hello safecpp zlib-ng' | ./build/minigzip | ./build/minigzip -d)" = "hello safecpp zlib-ng"
