@@ -21,6 +21,9 @@ Z_INTERNAL z_const char * const PREFIX(z_errmsg)[10] = {
     (z_const char *)""
 };
 
+#ifdef __cplusplus
+extern
+#endif
 const char PREFIX3(vstring)[] =
     " zlib-ng 2.3.90 devel";
 

@@ -198,7 +198,7 @@ Z_FORCEINLINE static uint64_t zng_assemble_dist(const ct_data *ltree, const ct_d
  */
 static inline uint32_t zng_emit_dist(deflate_state *s, const ct_data *ltree, const ct_data *dtree,
                                      uint32_t lc, uint32_t dist, uint64_t *bi_buf, uint32_t *bi_valid) {
-    uint32_t match_bits_len;
+    uint32_t match_bits_len = 0;
     uint64_t match_bits = zng_assemble_dist(ltree, dtree, lc, dist, &match_bits_len);
 
     send_bits(s, match_bits, match_bits_len, *bi_buf, *bi_valid);
