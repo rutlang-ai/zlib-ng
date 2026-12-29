@@ -99,11 +99,15 @@ static inline void count_lengths(uint16_t *lens, int codes, uint16_t *count) {
     __m128i s2 = _mm_setzero_si128();
 
     if (codes & 1) {
-        s1 = _mm_load_si128((const __m128i*)&one[16 * lens[0]]);
+        memcpy(&s1, &one[16 * lens[0]], sizeof(s1));
     }
     for (sym = codes & 1; sym < codes; sym += 2) {
-        s1 = _mm_add_epi8(s1, _mm_load_si128((const __m128i*)&one[16 * lens[sym]]));  // vaddq_u8
-        s2 = _mm_add_epi8(s2, _mm_load_si128((const __m128i*)&one[16 * lens[sym+1]]));
+        __m128i v1 = _mm_setzero_si128();
+        __m128i v2 = _mm_setzero_si128();
+        memcpy(&v1, &one[16 * lens[sym]], sizeof(v1));
+        memcpy(&v2, &one[16 * lens[sym+1]], sizeof(v2));
+        s1 = _mm_add_epi8(s1, v1);  // vaddq_u8
+        s2 = _mm_add_epi8(s2, v2);
     }
 
 #  if defined(__AVX2__)
